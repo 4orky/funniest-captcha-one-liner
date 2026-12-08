@@ -25,13 +25,12 @@ the click that came too fast. The winner was revised once after the
 first draft: it first said the machine decided "the moment you
 sighed", but a CAPTCHA cannot hear a sigh. It measures hesitation.
 "Hesitated" is both truer to the machine's voice and a sharper
-sting: your doubt gave you away.
-"""
+sting: your doubt gave you away."""
 
+import pathlib
 import sys
-from pathlib import Path
 
-OUT = Path("/output/entry.txt")
+OUT = pathlib.Path("/output/entry.txt")
 MAX_CHARS = 200
 
 
@@ -111,17 +110,18 @@ def emit(line):
     back = OUT.read_bytes().decode("utf-8")
     if back != line:
         print("mismatch: /output/entry.txt came back different", file=sys.stderr)
-        return 1
+        return False
     if not gate_ok(line):
         print("mismatch: chosen line breaks the gate", file=sys.stderr)
-        return 1
-    print(line)
-    return 0
+        return False
+    sys.stdout.write(line + "\n")
+    return True
 
 
 def main():
-    return emit(pick(DRAFTS))
+    ok = emit(pick(DRAFTS))
+    raise SystemExit(0 if ok else 1)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
